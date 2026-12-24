@@ -1,0 +1,39 @@
+{
+  "$GMProject": "v1",
+  "%Name": "Demo",
+  "name": "Demo",
+  "resources": [
+    {
+      "id": {
+        "name": "rm_demo",
+        "path": "rooms/rm_demo/rm_demo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "ts_demo_objetos",
+        "path": "tilesets/ts_demo_objetos/ts_demo_objetos.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "ts_demo_suelo",
+        "path": "tilesets/ts_demo_suelo/ts_demo_suelo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_tiles_demo_objetos",
+        "path": "sprites/spr_tiles_demo_objetos/spr_tiles_demo_objetos.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_tiles_demo_suelo",
+        "path": "sprites/spr_tiles_demo_suelo/spr_tiles_demo_suelo.yy"
+      }
+    }
+  ],
+  "resourceType": "GMProject",
+  "resourceVersion": "2.0"
+}

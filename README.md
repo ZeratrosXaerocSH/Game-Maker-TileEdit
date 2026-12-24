@@ -1,6 +1,88 @@
-# Editor de tiles para GameMaker
+# TileEdit
 
-Editor de tiles para proyectos de **GameMaker Studio 2 / GameMaker** (probado con GameMaker LTS 2026) con interfaz en el navegador y una CLI pensada también para agentes de IA (Codex, Claude…).
+**TileEdit** is a tile editor for **GameMaker Studio 2 / GameMaker** projects (tested with GameMaker LTS 2026). It combines a local browser interface for painting tile layers with a command-line interface (CLI) designed to be used by people and AI agents alike.
+
+It reads the Tile Sets and rooms of a GameMaker project (`.yyp`, `tilesets/`, `rooms/`), lets you paint tile layers, and writes rooms back in GameMaker's own format, with change history and backups. The interface and the full documentation are in Spanish; this is the English overview.
+
+![TileEdit — demo room rendered by the editor](docs/preview.png)
+
+*Room from the bundled demo project (`examples/demo`), rendered by the editor itself.*
+
+## Features
+
+- **Browser UI** on `http://127.0.0.1:8765`: layers, tile palette, stamps, autotile rules, tile blending, selection, undo/redo and history.
+- **Layers**: show/hide, lock, rename, reorder, create and remove.
+- **Tools**: pencil, eraser, fill, rectangle, line, stamp, selection, autotile, eyedropper and pan; brush sizes from 1×1 to 8×8.
+- **Tile transforms** (mirror, flip, rotate 90°) and **random blend** with weights.
+- **Multi-layer stamps** and **autotile** rules, saved inside the project (`.editor_tiles/biblioteca.json`).
+- **History**: every save keeps a backup of the room (last 40 per room) and can be undone.
+- **Live reload**: changes saved from GameMaker or the CLI show up instantly; warns when you have unsaved edits.
+- **CLI** (`cli.py`) for querying, batch editing, PNG previews (`--png`), JSON output (`--json`) and bridging with the open editor.
+- **Import PNG tile sheets** as new Tile Sets (`tileset-importar`, requires Pillow).
+- **Zero setup**: the editor itself needs no third-party Python packages, only Python 3.10+.
+
+## Requirements
+
+- Python 3.10 or newer.
+- [Pillow](https://pypi.org/project/pillow/) only for PNG output (`--png`) and importing tile sheets: `python3 -m pip install --user pillow`.
+
+## Quick start
+
+```bash
+git clone https://github.com/ZeratrosXaerocSH/Game-Maker-TileEdit.git
+cd Game-Maker-TileEdit
+python3 -B editor_tiles.py --proyecto /path/to/your_project
+```
+
+The editor opens in your browser at `http://127.0.0.1:8765`.
+
+- `--proyecto` accepts the folder that contains the `.yyp` (when it is the only one) or the `.yyp` file itself. If omitted, the current directory is used, so you can run `python3 -B /path/to/Game-Maker-TileEdit/editor_tiles.py` from inside your game folder.
+- `--puerto` changes the port (default `8765`) and `--sin-abrir` prevents the browser from opening automatically. Press `Ctrl+C` in the terminal to stop the server.
+- Save the room in GameMaker before editing it here, and reload it in GameMaker after saving in TileEdit. Back up your project before using it for the first time.
+
+## Try the demo
+
+`examples/demo` is a small GameMaker project with original pixel art (one room, two 16×16 tile sets, three layers) generated for this repository:
+
+```bash
+python3 -B editor_tiles.py --proyecto examples/demo
+```
+
+## Data stored in your project
+
+TileEdit keeps its own data inside the GameMaker project, in `.editor_tiles/`: the stamp and rule library (`biblioteca.json`), the save history (`historial/`), undo backups (`deshechos/`) and the session shared with the CLI. Add these lines to your game's `.gitignore` if you don't want to version them:
+
+```gitignore
+.editor_tiles/historial/
+.editor_tiles/deshechos/
+.editor_tiles/sesion.json
+.editor_tiles/ordenes/
+.editor_tiles/bloqueo
+```
+
+## CLI and AI agents
+
+The CLI (`cli.py`) exposes everything needed to inspect and edit rooms without opening the browser. Agent instructions live in [AGENTS.md](AGENTS.md):
+
+```bash
+python3 -B cli.py --proyecto /path/to/your_project sala rm_sala
+python3 -B cli.py --proyecto /path/to/your_project ver rm_sala --png /tmp/room.png
+python3 -B cli.py --proyecto /path/to/your_project rect rm_sala Suelo 10,10,20,12 3,1 --simular --png /tmp/preview.png
+python3 -B cli.py --proyecto /path/to/your_project deshacer rm_sala
+python3 -B cli.py --proyecto /path/to/your_project ayuda
+```
+
+If the editor is open, changes saved from the CLI appear on screen immediately, and the CLI can target the current room, layer, selection and cursor.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+# TileEdit — Documentación en español
+
+Editor de tiles para proyectos de **GameMaker Studio 2 / GameMaker** (probado con GameMaker LTS 2026) con interfaz en el navegador y una CLI pensada también para agentes de IA (Codex, Claude…). La interfaz y esta documentación están en español; arriba tienes un resumen en inglés.
 
 Lee los Tile Sets y las salas del proyecto (`.yyp`, `tilesets/`, `rooms/`), permite pintar las capas de tiles y guarda las salas con el mismo formato que GameMaker, con historial de cambios y copias de seguridad.
 
@@ -33,6 +115,16 @@ Los datos propios del editor se guardan dentro del proyecto, en `.editor_tiles/`
 ```
 
 > Guarda en GameMaker los cambios de una sala antes de editarla aquí. Después de guardar en el editor, recárgala en GameMaker. Haz una copia de seguridad del proyecto antes de usarlo por primera vez.
+
+## Probar sin tu proyecto (demo)
+
+El repositorio incluye un proyecto GameMaker de ejemplo en `examples/demo`, con arte original y sin dependencias externas: una sala (`rm_demo`), dos Tile Sets de 16×16 y tres capas. Para abrirlo:
+
+```bash
+python3 -B editor_tiles.py --proyecto examples/demo
+```
+
+Los datos que cree el editor al abrirlo (`.editor_tiles/`) están excluidos del repositorio.
 
 ## La pantalla
 
@@ -130,4 +222,4 @@ Si ejecutas la CLI desde la carpeta de tu proyecto, `--proyecto` no hace falta.
 
 ## Licencia
 
-Apache License 2.0. Consulta [LICENSE](LICENSE).
+Apache License 2.0. Consulta [LICENSE](LICENSE) y [NOTICE](NOTICE). Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
