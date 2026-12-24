@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Editor de tiles · GameMaker</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sprite-defs" aria-hidden="true">
+    <symbol id="i-paint" viewBox="0 0 20 20"><path d="M4 16l1-4 8-8 3 3-8 8zM12 5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 20 20"><path d="M3 13l7-7 6 6-4 4H7zM7 16h10M8 8l6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 20 20"><path d="M9 3l6 6-6 6-6-6zM3 9h12M17 12s-1.5 2-1.5 3a1.5 1.5 0 003 0c0-1-1.5-3-1.5-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rectangle" viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 20 20"><path d="M7 3h6v4l-1 2h4v3H4V9h4L7 7zM4 15h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-select" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 20 20"><path d="M3 3h6v6H3zM11 11h6v6h-6zM11 3h6v6M3 11v6h6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 5l2 2M5 13l2 2" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-pick" viewBox="0 0 20 20"><path d="M12 4l4 4-2 1-7 7H4v-3l7-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 3l4 4" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 20 20"><path d="M7 10V5a1.2 1.2 0 012.4 0v4V4a1.2 1.2 0 012.4 0v5-3.5a1.2 1.2 0 012.4 0V12c0 3-2 5-5 5s-4.5-1.5-6-4l-1-2a1.2 1.2 0 012-1.2L7 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 20 20"><path d="M10 3v14M8 6L3 14h5zM12 6l5 8h-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 20 20"><path d="M3 10h14M6 8l8-5v5zM6 12l8 5v-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 20 20"><path d="M15 10a5 5 0 11-2-4M15 3v4h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 5L3 9l4 4M3 9h9a4 4 0 010 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 20 20"><path d="M13 5l4 4-4 4M17 9H8a4 4 0 000 8h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5zM4 16L16 4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M7 9V7a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 9V7a3 3 0 015.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="brand-text"><span id="project-name">GameMaker</span><h1>Editor de tiles</h1></div>
+    </div>
+    <label class="room-picker" for="room">Sala <select id="room" disabled></select></label>
+    <span id="live" class="live" data-state="connecting" title="Conectando con el proyecto…"><i></i><span>Conectando</span></span>
+    <div class="spacer"></div>
+    <span id="save-state" class="save-state" role="status">Abriendo el proyecto…</span>
+    <button id="history-button" type="button" title="Guardados anteriores de la sala">Historial</button>
+    <button id="help-button" class="square-button" type="button" title="Atajos y conexión con IA (?)" aria-label="Ayuda">?</button>
+    <button id="save" class="primary" type="button" disabled title="Guardar sala (Ctrl+S)">Guardar</button>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden>
+    <span id="banner-text"></span>
+    <button id="banner-reload" type="button">Recargar la sala</button>
+    <button id="banner-dismiss" type="button">Ocultar aviso</button>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <aside class="layers panel" aria-label="Capas">
+      <div class="panel-heading">
+        <h2>Capas</h2>
+        <button id="add-layer" class="square-button" type="button" title="Añadir capa con el Tile Set de la paleta" aria-label="Añadir capa">+</button>
+      </div>
+      <p id="layer-order" class="layer-order small" hidden>Arriba en la lista = delante en el juego.</p>
+      <div id="layer-list" class="layer-list" aria-describedby="layer-order"></div>
+      <div class="layer-actions">
+        <button id="raise-layer" class="square-button" type="button" title="Más al frente" aria-label="Poner la capa más al frente">↑</button>
+        <button id="lower-layer" class="square-button" type="button" title="Más al fondo" aria-label="Poner la capa más al fondo">↓</button>
+        <button id="rename-layer" type="button">Renombrar</button>
+        <button id="remove-layer" type="button">Quitar</button>
+        <label class="check" title="Atenúa las capas que no estás editando (D)"><input id="dim" type="checkbox"> Atenuar el resto</label>
+      </div>
+    </aside>
+
+    <main class="editor" aria-label="Mapa">
+      <div class="toolbar" aria-label="Herramientas">
+        <div class="tool-group" id="tools">
+          <button data-tool="paint" title="Lápiz (B) · Mayús+clic traza una recta"><svg><use href="#i-paint"/></svg><span>Lápiz</span></button>
+          <button data-tool="erase" title="Borrar (E) · Mayús+clic traza una recta"><svg><use href="#i-erase"/></svg><span>Borrar</span></button>
+          <button data-tool="fill" title="Rellenar (F)"><svg><use href="#i-fill"/></svg><span>Rellenar</span></button>
+          <button data-tool="rectangle" title="Rectángulo (R)"><svg><use href="#i-rectangle"/></svg><span>Rectángulo</span></button>
+          <button data-tool="stamp" title="Sello (S)"><svg><use href="#i-stamp"/></svg><span>Sello</span></button>
+          <button data-tool="select" title="Seleccionar (V) · Ctrl+C/X/V, Supr"><svg><use href="#i-select"/></svg><span>Selección</span></button>
+          <button data-tool="auto" title="Autotile (A) · Mayús+arrastrar hace un rectángulo"><svg><use href="#i-auto"/></svg><span>Autotile</span></button>
+          <button data-tool="pick" title="Cuentagotas (I) · también con clic derecho"><svg><use href="#i-pick"/></svg><span>Tomar</span></button>
+          <button data-tool="pan" title="Mano (H o Espacio)"><svg><use href="#i-pan"/></svg><span>Mano</span></button>
+        </div>
+        <div class="tool-group" id="transforms" aria-label="Transformar el pincel">
+          <button data-transform="mirror" class="icon-button" type="button" title="Espejo (X)" aria-label="Espejo"><svg><use href="#i-mirror"/></svg></button>
+          <button data-transform="flip" class="icon-button" type="button" title="Voltear (Y)" aria-label="Voltear"><svg><use href="#i-flip"/></svg></button>
+          <button data-transform="rotate" class="icon-button" type="button" title="Girar 90° (Z)" aria-label="Girar 90 grados"><svg><use href="#i-rotate"/></svg></button>
+        </div>
+        <div class="tool-group brush-bar" aria-label="Pincel">
+          <label for="brush-shape">Forma
+            <select id="brush-shape">
+              <option value="square">Cuadrado</option>
+              <option value="round">Redondo</option>
+              <option value="cross">Cruz</option>
+            </select>
+          </label>
+          <label for="brush-size" title="[ y ] cambian el tamaño">Tamaño
+            <select id="brush-size"></select>
+          </label>
+          <button id="mix-toggle" type="button" aria-pressed="false" aria-controls="mixture" title="Pinta eligiendo al azar entre varios tiles (M)">Mezcla</button>
+        </div>
+        <div class="tool-group history">
+          <button id="undo" class="icon-button" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg><use href="#i-undo"/></svg></button>
+          <button id="redo" class="icon-button" type="button" title="Rehacer (Ctrl+Mayús+Z)" aria-label="Rehacer"><svg><use href="#i-redo"/></svg></button>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <canvas id="map" aria-label="Lienzo de tiles"></canvas>
+        <p id="map-hint" class="map-hint" role="status" hidden></p>
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+      </div>
+      <div class="map-footer">
+        <span id="position" class="metric"></span>
+        <span id="tile-info" class="metric"></span>
+        <div class="spacer"></div>
+        <span id="room-size" class="metric"></span>
+        <label class="check" title="Cuadrícula (G)"><input id="grid" type="checkbox" checked> Cuadrícula</label>
+        <div class="zoom-controls">
+          <button id="zoom-out" class="square-button" type="button" aria-label="Alejar">−</button>
+          <button id="zoom" class="zoom-value metric" type="button" title="Tamaño real (1)">100 %</button>
+          <button id="zoom-in" class="square-button" type="button" aria-label="Acercar">+</button>
+          <button id="fit" type="button" title="Encuadrar la sala (0)">Ajustar</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="side panel" id="side" aria-label="Tiles, sellos y autotile">
+      <div class="resize-handle" id="side-resize" title="Arrastra para cambiar el ancho" aria-hidden="true"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-tiles" aria-controls="panel-tiles" aria-selected="true" type="button">Tiles</button>
+        <button role="tab" id="tab-stamps" aria-controls="panel-stamps" aria-selected="false" type="button">Sellos <span id="stamp-count" class="count"></span></button>
+        <button role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" type="button">Autotile</button>
+      </div>
+
+      <section id="panel-tiles" class="tab-panel" role="tabpanel" aria-labelledby="tab-tiles">
+        <div class="palette-settings">
+          <div class="tileset-picker">
+            <input id="tileset-search" type="search" placeholder="Buscar…" autocomplete="off" aria-label="Buscar Tile Set">
+            <select id="tileset" disabled aria-label="Tile Set"></select>
+          </div>
+          <button id="use-tileset" class="use-tileset" type="button" hidden></button>
+          <div class="palette-tools">
+            <div class="segmented" id="palette-zoom" aria-label="Zoom de la paleta">
+              <button data-zoom="0" type="button" title="Ajustar al panel">Ajustar</button>
+              <button data-zoom="1" type="button">1×</button>
+              <button data-zoom="2" type="button">2×</button>
+              <button data-zoom="3" type="button">3×</button>
+            </div>
+            <span id="palette-info" class="metric"></span>
+          </div>
+        </div>
+        <div class="palette-scroll" id="palette-scroll">
+          <div class="atlas-wrap" id="atlas-wrap">
+            <canvas id="atlas" aria-label="Tiles del Tile Set. Arrastra para elegir varios."></canvas>
+            <div id="atlas-hover" class="atlas-hover" hidden></div>
+          </div>
+        </div>
+        <section id="recent-section" class="recent" aria-labelledby="recent-title" hidden>
+          <h3 id="recent-title">Recientes</h3>
+          <div id="recent" class="recent-list"></div>
+        </section>
+        <section id="mixture" class="mixture" aria-labelledby="mixture-title" hidden>
+          <div class="mixture-heading">
+            <h3 id="mixture-title">Mezcla de tiles</h3>
+            <button id="mix-clear" type="button">Limpiar</button>
+          </div>
+          <p class="small">Pulsa tiles de la paleta para añadirlos o quitarlos.</p>
+          <div id="mix-list" class="mix-list"></div>
+        </section>
+        <div class="palette-footer">
+          <span id="selection" class="metric">Sin selección</span>
+          <div class="footer-actions">
+            <button id="capture" type="button" title="Arrastra sobre el mapa para copiar un trozo (C) · o clic derecho y arrastrar" aria-pressed="false">Tomar del mapa</button>
+            <button id="save-brush" type="button" title="Guarda el pincel actual en la pestaña Sellos">Guardar sello</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-stamps" class="tab-panel" role="tabpanel" aria-labelledby="tab-stamps" hidden>
+        <div class="stamp-actions">
+          <button id="stamp-from-brush" type="button">Guardar el pincel</button>
+          <button id="stamp-from-selection" type="button" title="Marca una zona con Selección (V); se guardan todas las capas visibles">Guardar la selección (todas las capas)</button>
+        </div>
+        <p class="small stamp-help">Los sellos se guardan con el proyecto y la CLI también puede usarlos. Uno con varias capas pinta cada parte en su capa y crea las que falten.</p>
+        <div id="stamp-list" class="stamp-list"></div>
+      </section>
+
+      <section id="panel-rules" class="tab-panel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <div class="rules">
+          <label for="rule">Regla de autotile</label>
+          <div class="rule-actions">
+            <select id="rule"></select>
+            <button id="add-rule" class="square-button" type="button" title="Nueva regla con el tile elegido como base" aria-label="Añadir regla">+</button>
+            <button id="remove-rule" class="square-button" type="button" title="Quitar regla" aria-label="Quitar regla">−</button>
+          </div>
+          <div id="rule-details" hidden>
+            <p id="rule-hint" class="small"></p>
+            <div id="masks" class="masks"></div>
+            <button id="unassign-mask" type="button">Quitar variante</button>
+          </div>
+          <p id="rule-empty" class="small">Elige un tile en la pestaña Tiles y pulsa + para crear una regla. Después asigna a cada combinación de vecinos la variante que le toca.</p>
+        </div>
+        <div class="palette-scroll rules-atlas" id="rules-atlas-slot"></div>
+      </section>
+    </aside>
+  </div>
+
+  <dialog id="name-dialog">
+    <form method="dialog">
+      <h2 id="name-title"></h2>
+      <label for="name-input">Nombre</label>
+      <input id="name-input" required maxlength="80" autocomplete="off" autofocus>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" formnovalidate>Cancelar</button>
+        <button type="submit" value="accept" class="primary">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="history-dialog" class="wide">
+    <form method="dialog">
+      <h2>Historial de la sala</h2>
+      <p class="small">Cada guardado (del editor o de la CLI) deja una copia de cómo estaba la sala. «Deshacer el último guardado» la recupera.</p>
+      <ol id="history-list" class="history-list"></ol>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">Cerrar</button>
+        <button id="history-undo" type="button" class="primary">Deshacer el último guardado</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="wide">
+    <form method="dialog">
+      <h2>Atajos</h2>
+      <div class="help-grid">
+        <section>
+          <h3>Herramientas</h3>
+          <dl>
+            <dt><kbd>B</kbd></dt><dd>Lápiz · <kbd>Mayús</kbd>+clic traza una recta desde el último punto</dd>
+            <dt><kbd>E</kbd></dt><dd>Borrar</dd>
+            <dt><kbd>F</kbd></dt><dd>Rellenar</dd>
+            <dt><kbd>R</kbd></dt><dd>Rectángulo</dd>
+            <dt><kbd>S</kbd></dt><dd>Sello</dd>
+            <dt><kbd>V</kbd></dt><dd>Selección · arrastra dentro para moverla</dd>
+            <dt><kbd>A</kbd></dt><dd>Autotile</dd>
+            <dt><kbd>I</kbd> / clic derecho</dt><dd>Tomar un tile del mapa · arrastrando, un trozo</dd>
+            <dt><kbd>H</kbd> / <kbd>Espacio</kbd> / rueda pulsada</dt><dd>Mover la vista</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>Pincel y mapa</h3>
+          <dl>
+            <dt><kbd>X</kbd> <kbd>Y</kbd> <kbd>Z</kbd></dt><dd>Espejo, volteo y giro del pincel</dd>
+            <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Tamaño del pincel</dd>
+            <dt><kbd>M</kbd></dt><dd>Mezcla de tiles</dd>
+            <dt><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></dt><dd>Copiar, cortar y pegar la selección</dd>
+            <dt><kbd>Supr</kbd></dt><dd>Vaciar la selección</dd>
+            <dt><kbd>Ctrl</kbd>+<kbd>A</kbd></dt><dd>Seleccionar la capa entera</dd>
+            <dt><kbd>G</kbd> · <kbd>D</kbd></dt><dd>Cuadrícula · atenuar otras capas</dd>
+            <dt><kbd>0</kbd> · <kbd>1</kbd></dt><dd>Encuadrar · tamaño real</dd>
+            <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Mayús</kbd>+<kbd>Z</kbd></dt><dd>Deshacer y rehacer</dd>
+            <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Guardar la sala</dd>
+          </dl>
+        </section>
+      </div>
+      <h3>Conectar una IA (Codex, Claude…)</h3>
+      <p class="small">La IA maneja el editor desde la terminal con <code>python3 -B cli.py</code> (en la carpeta de este editor). Las instrucciones para ella están en <code>AGENTS.md</code>. Lo que guarde aparece aquí al momento, resaltado, y puede trabajar sobre tu selección («rellena la selección con agua») o mover tu vista. Si tienes cambios sin guardar, la CLI no los pisa.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="primary">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
